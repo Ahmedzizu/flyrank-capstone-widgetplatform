@@ -1,13 +1,17 @@
+-- 001_initial_schema.sql
+-- Multi-tenant core: users own widgets, widgets receive submissions.
+-- Written idempotently so `npm run migrate` is safe to re-run.
+
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email VARCHAR(255) NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE widgets (
+CREATE TABLE IF NOT EXISTS widgets (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   type VARCHAR(50) NOT NULL DEFAULT 'contact_form',
@@ -19,7 +23,7 @@ CREATE TABLE widgets (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE submissions (
+CREATE TABLE IF NOT EXISTS submissions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   widget_id UUID NOT NULL REFERENCES widgets(id) ON DELETE CASCADE,
   name VARCHAR(120) NOT NULL,
@@ -31,6 +35,6 @@ CREATE TABLE submissions (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_widgets_owner_id ON widgets(owner_id);
-CREATE INDEX idx_submissions_widget_id ON submissions(widget_id);
-CREATE INDEX idx_submissions_created_at ON submissions(created_at);
+CREATE INDEX IF NOT EXISTS idx_widgets_owner_id ON widgets(owner_id);
+CREATE INDEX IF NOT EXISTS idx_submissions_widget_id ON submissions(widget_id);
+CREATE INDEX IF NOT EXISTS idx_submissions_created_at ON submissions(created_at);

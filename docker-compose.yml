@@ -5,15 +5,20 @@ services:
     ports:
       - "3000:3000"
     environment:
+      NODE_ENV: development
       PORT: 3000
       DATABASE_URL: postgresql://postgres:postgres@db:5432/widgetplatform
+      JWT_SECRET: ${JWT_SECRET:-change_me_dev_secret}
+      PUBLIC_BASE_URL: http://localhost:3000
+      CORS_ALLOWED_ORIGINS: http://localhost:3001,http://127.0.0.1:3001
     depends_on:
       db:
         condition: service_healthy
     volumes:
       - .:/app
       - /app/node_modules
-    command: npm run dev
+    # Run pending migrations, then start the API.
+    command: sh -c "node src/scripts/migrate.js && npm run dev"
 
   db:
     image: postgres:16-alpine
@@ -23,7 +28,6 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
-      - ./db/migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_initial_schema.sql:ro
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d widgetplatform"]

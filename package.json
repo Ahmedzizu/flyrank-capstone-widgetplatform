@@ -1,22 +1,32 @@
 {
   "name": "flyrank-capstone-widgetplatform",
   "version": "1.0.0",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs"
+  "description": "Embeddable widget & lead-capture platform - FlyRank backend capstone",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "migrate": "node src/scripts/migrate.js",
+    "seed": "node src/scripts/seed.js",
+    "test": "node --test test/"
   },
-
-"scripts": {
-  "start": "node src/server.js",
-  "dev": "nodemon src/server.js"
-
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "keywords": [
+    "widget",
+    "embed",
+    "lead-capture",
+    "cors",
+    "rate-limiting"
+  ],
+  "author": "Ahmedzizu",
+  "license": "MIT",
   "dependencies": {
-    "express": "^5.2.1"
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

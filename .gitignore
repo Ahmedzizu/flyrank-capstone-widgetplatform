@@ -1,4 +1,8 @@
-node_modules
-.git
+node_modules/
 .env
-npm-debug.log
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+coverage/
+.DS_Store

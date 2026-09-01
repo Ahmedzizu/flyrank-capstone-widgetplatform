@@ -1,0 +1,63 @@
+run: "docker compose up --build"
+seed: "docker compose exec api npm run seed"
+test: "npm test"
+base_url: "http://localhost:3000"
+
+# Notes for the evaluator:
+# - `docker compose up --build` starts Postgres, runs migrations, then the API.
+# - `npm test` runs an in-process integration suite; it needs DATABASE_URL and
+#   JWT_SET reachable (defaults to the compose Postgres on localhost:5432).
+# - The "customer site" is public/customer-site.html; serve it on a second
+#   origin, e.g. `npx serve public -l 3001`.
+
+endpoints:
+  - path: /health
+    method: get
+    desc: Liveness probe
+
+  - path: /auth/register
+    method: post
+    desc: Register a user (email, password)
+  - path: /auth/login
+    method: post
+    desc: Login, returns a JWT
+
+  - path: /widgets
+    method: get
+    desc: List the authenticated tenant's widgets
+  - path: /widgets
+    method: post
+    desc: Create a widget (returns the embed snippet)
+  - path: /widgets/:id
+    method: get
+    desc: Get one widget (tenant-scoped)
+  - path: /widgets/:id
+    method: put
+    desc: Update a widget (tenant-scoped)
+  - path: /widgets/:id
+    method: delete
+    desc: Delete a widget (tenant-scoped)
+  - path: /widgets/:id/snippet
+    method: get
+    desc: Get the one-line embed snippet for a widget
+
+  - path: /widget.v1.js
+    method: get
+    desc: Versioned widget JS bundle (immutable cache)
+  - path: /widgets/:id/config
+    method: get
+    desc: Public widget config (any origin, short cache)
+
+  - path: /submissions/:widgetId
+    method: post
+    desc: Public form submission (CORS, rate limited, validated, enriched)
+
+  - path: /dashboard/stats
+    method: get
+    desc: Aggregated stats (totals, per-widget, geo, by day)
+  - path: /dashboard/submissions
+    method: get
+    desc: All submissions for the authenticated tenant
+  - path: /dashboard/widgets/:widgetId/submissions
+    method: get
+    desc: Submissions for one widget (tenant-scoped)
